@@ -1,0 +1,45 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Stage 1: Code Checkout
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Stage 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      # Stage 3: Install dependencies
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm install
+
+      # Stage 4: Run tests (placeholder — add jest tests later)
+      - name: Run tests
+        working-directory: ./backend
+        run: npm test --if-present
+
+      # Stage 5: Build Docker image
+      - name: Build Docker image
+        run: docker build -t mern-backend ./backend
+
+      # Stage 6: Deploy (placeholder — push to registry in production)
+      # In production, replace below with:
+      # docker push your-registry/mern-backend:latest
+      # ssh user@server "docker pull && docker-compose up -d"
+      - name: Deploy (placeholder)
+        run: echo "Deploy step — configure with your server/registry credentials"

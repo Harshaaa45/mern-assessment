@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # MongoDB service
+  mongo:
+    image: mongo:7
+    container_name: mern_mongo
+    restart: always
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+
+  # Redis service
+  redis:
+    image: redis:7-alpine
+    container_name: mern_redis
+    restart: always
+    ports:
+      - '6379:6379'
+
+  # Backend service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mern_backend
+    restart: always
+    ports:
+      - '8000:8000'
+    environment:
+      PORT: 8000
+      MONGO_URI: mongodb://mongo:27017/mern-assessment
+      JWT_SECRET: your_super_secret_jwt_key_123
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GEMINI_API_KEY: your_gemini_api_key_here
+    depends_on:
+      - mongo
+      - redis
+
+volumes:
+  mongo_data:
